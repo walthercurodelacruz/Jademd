@@ -33,6 +33,8 @@ export function DocumentView({ onToggleBacklinks, backlinksOpen }: Props) {
   else if (path.endsWith('.canvas')) view = <CanvasView key={path} />;
   else if (knownExcalidrawNotes[path] || isExcalidrawFile(path, content)) view = <ExcalidrawView key={path} />;
   else if (/\.(png|jpe?g|gif|svg|webp|avif|bmp|ico)$/i.test(path)) view = <ImageViewer key={path} path={path} />;
+  else if (/\.(mp3|wav|ogg|m4a)$/i.test(path)) view = <div key={path} className="w-full h-full flex flex-col items-center justify-center p-6 gap-3"><p className="text-sm text-obsidian-muted">{path}</p><audio controls className="w-full max-w-xl" src={`/api/asset?path=${encodeURIComponent(path)}`} /></div>;
+  else if (/\.(mp4|webm|mov)$/i.test(path)) view = <div key={path} className="w-full h-full flex items-center justify-center p-6 bg-black"><video controls className="max-w-full max-h-full rounded-lg" src={`/api/asset?path=${encodeURIComponent(path)}`} /></div>;
   else if (/\.pdf$/i.test(path)) view = <iframe title={path} className="w-full h-full border-0" src={`/api/asset?path=${encodeURIComponent(path)}`} />;
   else if (noteMode === 'source') view = <CodeMirrorEditor key={path} path={path} initialContent={content} />;
   else if (noteMode === 'split-preview') view = <div className="flex w-full h-full min-w-0">

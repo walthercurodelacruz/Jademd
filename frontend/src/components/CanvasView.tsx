@@ -445,6 +445,7 @@ export const CanvasView: React.FC = () => {
                       <iframe
                         title={rawUrl}
                         src={rawUrl}
+                        referrerPolicy="no-referrer"
                         className="w-full flex-1 border-0 bg-zinc-900"
                       />
                       <div className="px-3 py-1.5 bg-[#18181b] border-t border-obsidian-border/50 flex items-center justify-between gap-2 shrink-0">

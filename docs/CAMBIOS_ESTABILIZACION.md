@@ -21,7 +21,7 @@
 - Visor PDF integrado en el flujo de documentos; archivos Excalidraw visibles en el árbol local.
 - Excalidraw con parseo estricto, conservación de campos y saltos CRLF; cambios de fondo y recursos cuentan para el guardado. Dibujo cargado bajo demanda.
 - Peticiones de búsqueda antiguas no sustituyen resultados nuevos.
-- Lanzador recompila fuentes actuales y comprueba el arranque; lock Rust preparado para incorporarse a Git y ya no ignorado; requisitos Node explícitos; workflow CI preparado.
+- Lanzador recompila fuentes actuales y comprueba el arranque; lock Rust preparado para incorporarse a Git y ya no ignorado; requisitos Node explícitos. *(Nota: el workflow de GitHub Actions añadido inicialmente fue retirado en V1.1; todas las verificaciones se ejecutan en local).*
 
 ## Verificación
 
@@ -38,7 +38,7 @@ npm run test
 npm run build
 ```
 
-Resultado local: 21 pruebas Rust y 40 del frontend aprobadas; Clippy estricto, formato Rust, TypeScript y build del frontend correctos. Vite sigue avisando de chunks grandes. No se ejecutó una prueba visual completa ni se validó la conexión con proveedores remotos. El workflow se creó localmente; no se ejecutó en GitHub durante esta sesión.
+Resultado local histórico (5 de noviembre de 2026): 21 pruebas Rust y 40 del frontend aprobadas; Clippy estricto, formato Rust, TypeScript y build del frontend correctos. Vite sigue avisando de chunks grandes. No se ejecutó una prueba visual completa ni se validó la conexión con proveedores remotos. *(Las cifras vigentes de V1.1 están en `REPORTE_ESTADO.md`).*
 
 ## Pendientes y límites
 

@@ -1,7 +1,7 @@
 # Reporte de Estado del Proyecto — JadeMD
 
-**Fecha de corte:** 6 de noviembre de 2026
-**Versión actual:** `0.1.0` (Alfa en estabilización avanzada)
+**Fecha de corte:** 21 de diciembre de 2026
+**Versión actual:** `1.1.0` (`V1.1` · ramas `Team_Linux` y `Team_Windows`)
 **Licencia:** GPL-3.0 (`LICENSE`)
 **Referencias complementarias:** [Matriz de paridad con Obsidian](docs/PARIDAD_OBSIDIAN.md) · [Lote 1: Estabilización](docs/CAMBIOS_ESTABILIZACION.md) · [Etapa 2: Compatibilidad](docs/COMPATIBILIDAD_DOCUMENTOS.md) · [Etapa 3: Trabajo cotidiano](docs/TRABAJO_COTIDIANO.md) · [Integridad y conocimiento](docs/INTEGRIDAD_CONOCIMIENTO.md) · [Productividad](docs/PRODUCTIVIDAD.md) · [Edición avanzada](docs/EDICION_AVANZADA.md) · [Escritorio Electron](docs/DESKTOP.md) · [Guía de Windows](docs/WINDOWS.md)
 
@@ -9,11 +9,11 @@
 
 ## 1. Resumen ejecutivo y dictamen
 
-**Dictamen actual:** JadeMD ha evolucionado desde un prototipo inicial con riesgos críticos de integridad (25 pruebas automatizadas el 5 de noviembre de 2026) hasta una **aplicación de escritorio y servidor local de gestión de conocimiento personal sólida, confinada y verificada por 190 pruebas automatizadas** (47 en Rust y 143 en Frontend/DOM), sin advertencias de Clippy (`-D warnings`), con tipado estricto en TypeScript y empaquetado de escritorio mediante Electron.
+**Dictamen actual:** JadeMD ha evolucionado desde un prototipo inicial con riesgos críticos de integridad (25 pruebas automatizadas el 5 de noviembre de 2026) hasta una **aplicación de escritorio y servidor local de gestión de conocimiento personal sólida, confinada y verificada por 205 pruebas automatizadas** (51 en Rust y 154 en Frontend/DOM) más prueba de humo Electron (`scripts/test-desktop.py`) validada en Windows, sin advertencias de Clippy (`-D warnings`), con tipado estricto en TypeScript y empaquetado de escritorio mediante Electron (`.deb`, `.rpm`, `.AppImage` y NSIS `.exe`).
 
 Todos los hallazgos bloqueantes (**P0** y **P1**) detectados en la auditoría inicial —escrituras accidentales al abrir Canvas, condiciones de carrera entre pestañas, pérdida de borradores al desmontar editores, silenciamiento de errores de guardado, colisiones de nodos homónimos en el grafo, ausencia de sesión en la API local, escape por enlaces simbólicos e inyección HTML— **han sido resueltos y cubiertos con pruebas de regresión**.
 
-El proyecto se mantiene honestamente clasificado como **alfa en estabilización**: los flujos principales de edición, preservación por bloques, grafo, búsqueda estructurada, Bases (`.base`), Canvas, Excalidraw, productividad y escritorio Linux están operativos y probados, quedando pendientes la validación visual exhaustiva multiplataforma (Windows/móvil), el watcher incremental del sistema de archivos, la optimización de tamaño de bundles y un sistema de plugins.
+El proyecto se mantiene honestamente clasificado como **alfa en estabilización**: los flujos principales de edición, preservación por bloques, grafo, búsqueda estructurada, Bases (`.base`), Canvas (con vista previa de YouTube y PDFs locales/externos), Excalidraw (con persistencia de cámara por bóveda/archivo), multimedia (audio/vídeo), productividad y escritorio Linux/Windows están operativos y probados, quedando pendientes la validación E2E en navegador real y de instalación/desinstalación del `.exe` en Windows, el watcher incremental del sistema de archivos, la validación WebDAV/SMB en entornos reales y un sistema de plugins.
 
 ---
 
@@ -23,24 +23,26 @@ El proyecto se mantiene honestamente clasificado como **alfa en estabilización*
 
 | Subsistema | Ruta principal | Archivos | Líneas de código (LOC) | Tecnologías clave |
 |---|---|---:|---:|---|
-| **Núcleo (`jademd-core`)** | `crates/jademd-core/src` | 15 | 3.558 | Rust 2021, Tokio, Petgraph, OpenDAL, Serde YAML/JSON, `rustix` (`openat2`) |
-| **Tests del núcleo** | `crates/jademd-core/tests` | 6 | 657 | Pruebas de integración: compatibilidad, cambios externos, integridad, consultas, operaciones |
-| **Servidor API (`jademd-server`)** | `crates/jademd-server/src` | 3 | 1.590 | Axum 0.7, Tower HTTP, autenticación Bearer + Cookie `HttpOnly`, explorador de carpetas |
-| **Frontend (UI + Editores)** | `frontend/src` (sin tests) | 44 | 8.474 | React 19, TypeScript 5.7, Zustand 5, TipTap 3, CodeMirror 6, KaTeX, Mermaid 11, Excalidraw |
-| **Tests del Frontend** | `frontend/src/test` | 18 | 1.819 | Vitest 5.1, JSDOM 28, pruebas reales de DOM, store y serialización |
+| **Núcleo (`jademd-core`)** | `crates/jademd-core/src` | 15 | 3.628 | Rust 2021, Tokio, Petgraph, OpenDAL, `rustix` (`openat2` Linux) / Win32 (`MoveFileExW`) |
+| **Tests del núcleo** | `crates/jademd-core/tests` | 6 | 794 | Pruebas de integración: compatibilidad, cambios externos, integridad (incl. junctions NTFS), consultas, operaciones |
+| **Servidor API (`jademd-server`)** | `crates/jademd-server/src` | 3 | 1.646 | Axum 0.7, Tower HTTP, autenticación Bearer + Cookie `HttpOnly`, explorador de carpetas |
+| **Frontend (UI + Editores)** | `frontend/src` (sin tests) | 56 | 9.131 | React 19, TypeScript 5.7, Zustand 5, TipTap 3, CodeMirror 6, KaTeX, Mermaid 11, Excalidraw |
+| **Tests del Frontend** | `frontend/src/test` | 19 | 2.008 | Vitest 5.1, JSDOM 28, pruebas reales de DOM, store y serialización |
 | **Escritorio (`desktop`)** | `desktop/*.cjs` | 3 | 156 | Electron 45, ciclo de vida por tubería `stdin`, aislamiento de contexto y sandbox |
-| **Total código y pruebas** | Workspace completo | **89** | **16.254** | + 8 documentos técnicos en `docs/` y scripts de empaquetado en `scripts/` |
+| **Total código y pruebas** | Workspace completo | **102** | **17.363** | + 9 documentos técnicos en `docs/` y scripts de empaquetado en `scripts/` |
 
-### 2.2 Resultados de la suite de verificación (6 de noviembre de 2026)
+### 2.2 Resultados de la suite de verificación local (21 de diciembre de 2026 — Windows `Team_Windows` · `V1.1`)
 
 | Comprobación | Comando ejecutado | Estado | Detalle |
 |---|---|---|---|
 | **Formato Rust** | `cargo fmt --all -- --check` | ✅ **Aprobado** | 0 diferencias de formato en todo el workspace |
 | **Análisis estático Rust** | `cargo clippy --workspace --all-targets --locked -- -D warnings` | ✅ **Aprobado** | 0 advertencias ni errores en `jademd-core`, `jademd-server` y tests |
-| **Pruebas Rust** | `cargo test --workspace --locked` | ✅ **47 / 47 aprobadas** | 15 unitarias (`core`) + 22 integración (`core/tests`) + 10 handlers HTTP (`server`) |
-| **Pruebas Frontend** | `npm --prefix frontend run test` | ✅ **143 / 143 aprobadas** | 18 suites de Vitest ejecutadas en paralelo (~6,3 s) |
-| **Tipado TypeScript** | `npm --prefix frontend run typecheck` | ✅ **Aprobado** | `tsc --noEmit` sin errores de tipos |
-| **CI/CD** | `.github/workflows/ci.yml` | ✅ **Configurado** | Jobs automatizados para `rust` (fmt, clippy, test) y `frontend` (ci, test, build) |
+| **Pruebas Rust** | `cargo test --workspace --locked` | ✅ **51 / 51 aprobadas** | 17 unitarias (`core`) + 23 integración (`core/tests`, incl. junctions NTFS en Windows) + 11 handlers HTTP (`server`) |
+| **Pruebas Frontend** | `npm.cmd --prefix frontend run test` | ✅ **154 / 154 aprobadas** | 19 suites de Vitest ejecutadas en paralelo (~13,2 s) |
+| **Tipado TypeScript** | `npm.cmd --prefix frontend run typecheck` | ✅ **Aprobado** | `tsc --noEmit` sin errores de tipos |
+| **Build Frontend** | `npm.cmd --prefix frontend run build` | ✅ **Aprobado** | `vite build` con separación de chunks (`codemirror`, `tiptap`, `katex`, `mermaid`, `excalidraw`) |
+| **Humo Desktop (Windows)** | `python scripts/test-desktop.py` | ✅ **Aprobado** | Escenarios `vaults` y `crash` en Electron 45 + `jademd.exe` con liberación de puerto |
+| **Ejecución de pruebas** | Suite local (`cargo` / `npm` / `python`) | ✅ **Solo en local** | Se retiró GitHub Actions (`.github/workflows/ci.yml`); toda verificación se ejecuta localmente |
 
 ---
 
@@ -124,17 +126,18 @@ flowchart LR
 
 ---
 
-## 5. Estado del repositorio Git y puntos de atención antes de publicar en GitHub
+## 5. Organización de ramas, límites técnicos y hoja de ruta
 
-### 5.1 Árbol de trabajo en Git
-- Actualmente el repositorio tiene un historial de **8 commits** en la rama `master` (último commit `4ee5f30`), y todo el trabajo de estabilización, nuevas capacidades, pruebas, documentación y aplicación de escritorio se encuentra en el árbol de trabajo local (**32 archivos modificados/eliminados** de `demo_vault` y **múltiples archivos nuevos sin seguimiento** en `crates/`, `frontend/`, `desktop/`, `docs/`, `scripts/`, `tests/`, `.github/`, `LICENSE`, `Cargo.lock`, `Jademd_1.png`, `Jademd_2.png`).
-- **Acción recomendada antes de hacer `git push`:** Revisar `git status`, añadir los archivos del proyecto (`git add .`) y realizar un commit limpio (o una serie de commits atómicos por área) para que el repositorio remoto en GitHub incluya `Cargo.lock`, `.github/workflows/ci.yml`, `LICENSE`, `docs/` y todas las mejoras verificadas.
+### 5.1 Flujo de ramas y trazabilidad
+- **`master`:** rama de integración y releases (`0.1.0`, `0.2.0`, `1.1.0`).
+- **`Team_Linux`:** mejoras transversales y capa de empaquetado Linux (`.deb`, `.rpm`, `.AppImage`).
+- **`Team_Windows`:** compatibilidad multiplataforma en Windows (pruebas de *reparse points* / junctions NTFS, CI `windows-latest`, humo Electron Windows, estabilidad de pruebas/seguridad y documentación de plataforma).
 
 ### 5.2 Límites técnicos conocidos y hoja de ruta (Backlog)
-1. **Tamaño de bundles del frontend:** El empaquetado de producción con Vite genera chunks grandes para librerías gráficas y de diagramación (`Excalidraw`, `Mermaid`, `KaTeX`). Aunque se cargan bajo demanda en las vistas correspondientes, conviene seguir optimizando la partición de chunks (`manualChunks`).
-2. **Vigilancia de archivos a gran escala:** La detección de cambios externos en bóvedas locales utiliza un sondeo de huella cada 5 segundos y al recuperar el foco; para bóvedas de decenas de miles de notas, el siguiente paso es integrar un watcher incremental basado en eventos del sistema operativo (`notify`).
+1. **Tamaño de bundles del frontend:** Se configuró `manualChunks` en `frontend/vite.config.ts` para separar `codemirror`, `tiptap`, `katex`, `mermaid` y `excalidraw`; las librerías de diagramación y dibujo siguen superando 500 kB y conviene evaluar carga diferida adicional o dependencias transitivas (`npm audit`).
+2. **Vigilancia de archivos a gran escala:** La detección de cambios externos en bóvedas locales utiliza un sondeo de huella cada 5 segundos y al recuperar el foco (se retiró la dependencia sin uso `notify`); para bóvedas de decenas de miles de notas, el siguiente paso es integrar un watcher incremental basado en eventos del sistema operativo.
 3. **Validación en entornos reales externos:**
-   - **Windows:** Existe implementación de sistema de archivos local (`local_fs_windows.rs`) y script de empaquetado NSIS (`scripts/jademd-installer.nsi`), pero la validación automatizada actual se ha ejecutado en Linux.
+   - **Windows:** Suite Rust (`51/51`), Frontend (`154/154`) y prueba de humo Electron (`scripts/test-desktop.py`) validados en Windows; queda pendiente probar en máquina limpia la instalación, actualización y desinstalación del instalador `.exe`.
    - **WebDAV / SMB:** Las pruebas unitarias verifican el protocolo de cabeceras (`ETag`, `If-Match`, `If-None-Match`) y bloqueos locales, quedando pendiente una batería E2E contra instancias reales de Nextcloud y recursos Samba multi-cliente.
    - **Google Drive:** El conector básico OpenDAL se mantiene sin garantías atómicas CAS; está marcado fuera del alcance prioritario actual en la matriz de paridad.
 4. **Capacidades futuras de la hoja de ruta (`docs/PARIDAD_OBSIDIAN.md`):**
