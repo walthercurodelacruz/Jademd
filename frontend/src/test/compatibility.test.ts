@@ -44,4 +44,11 @@ describe('Shared metadata fixtures', () => {
     const meta = noteMetadata('Notas/Colores.md', raw, []);
     expect(meta.tags).toEqual(['excalidraw', 'seguridad/linux', 'web3', 'h1']);
   });
+  it('sanitizes highlight colors to prevent CSS injection', async () => {
+    const { sanitizeHighlightColor } = await import('../editor/vaultExtensions');
+    expect(sanitizeHighlightColor('#BBFABBA6')).toBe('#BBFABBA6');
+    expect(sanitizeHighlightColor('rgb(16, 185, 129)')).toBe('rgb(16, 185, 129)');
+    expect(sanitizeHighlightColor('red; background-image: url(https://evil.test)')).toBeNull();
+    expect(sanitizeHighlightColor('expression(alert(1))')).toBeNull();
+  });
 });

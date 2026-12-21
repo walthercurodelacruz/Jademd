@@ -6,3 +6,4 @@ Exec=jademd-desktop
 Icon=jademd-desktop
 Terminal=false
 Categories=Office;
+StartupWMClass=jademd-desktop

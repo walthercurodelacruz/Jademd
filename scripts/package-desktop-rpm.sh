@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
+umask 022
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 output="$root/target/desktop-installers"
 topdir="$(mktemp -d "$output/.rpm.XXXXXX")"
 trap 'rm -rf -- "$topdir"' EXIT
 
-mkdir -p "$topdir"/{BUILD,BUILDROOT,RPMS,SOURCES,SPECS,SRPMS}
+mkdir -p "$topdir"/{BUILD,BUILDROOT,RPMS,SOURCES,SPECS,SRPMS,TMP}
 
 version="$(node -p "require('$root/desktop/package.json').version")"
 arch="$(uname -m)"
@@ -32,6 +33,7 @@ Gestor de conocimiento Markdown con ventana de escritorio.
 %install
 mkdir -p %{buildroot}/opt/jademd-desktop %{buildroot}/usr/bin %{buildroot}/usr/share/applications %{buildroot}/usr/share/icons/hicolor/scalable/apps
 cp -a "$output/linux-unpacked/." %{buildroot}/opt/jademd-desktop/
+chmod -R go-w %{buildroot}/opt/jademd-desktop
 ln -s /opt/jademd-desktop/jademd-desktop %{buildroot}/usr/bin/jademd-desktop
 cp "$root/jademd.desktop" %{buildroot}/usr/share/applications/jademd-desktop.desktop
 cp "$root/frontend/public/logo.svg" %{buildroot}/usr/share/icons/hicolor/scalable/apps/jademd-desktop.svg
@@ -44,7 +46,7 @@ cp "$root/frontend/public/logo.svg" %{buildroot}/usr/share/icons/hicolor/scalabl
 /usr/share/icons/hicolor/scalable/apps/jademd-desktop.svg
 SPEC
 
-rpmbuild --define "_topdir $topdir" --target "$arch" -bb "$topdir/SPECS/jademd-desktop.spec"
+rpmbuild --define "_topdir $topdir" --define "_tmppath $topdir/TMP" --target "$arch" -bb "$topdir/SPECS/jademd-desktop.spec"
 rpm_built="$(find "$topdir/RPMS" -name '*.rpm' -print -quit)"
 cp -f -- "$rpm_built" "$output/JadeMD-${version}-1.${arch}.rpm"
 echo "RPM generado: $output/JadeMD-${version}-1.${arch}.rpm"

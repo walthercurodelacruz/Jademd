@@ -70,6 +70,15 @@ export const VaultImage = Image.extend<ImageOptions & { media: MediaPolicy }>({
 });
 
 
+export function sanitizeHighlightColor(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const value = raw.trim();
+  if (/^#[0-9a-f]{3,4}$|^#[0-9a-f]{6}$|^#[0-9a-f]{8}$/i.test(value)) return value;
+  if (/^(?:rgb|hsl)a?\(\s*\d{1,3}%?(?:\s*,\s*\d{1,3}(?:\.\d+)?%?){2,3}\s*\)$/i.test(value)) return value;
+  if (/^[a-z]{1,24}$/i.test(value)) return value;
+  return null;
+}
+
 export const VaultHighlight = Highlight.extend({
   addAttributes() {
     return {
@@ -77,21 +86,22 @@ export const VaultHighlight = Highlight.extend({
         default: null,
         parseHTML: (element) => {
           const dataColor = element.getAttribute('data-color');
-          if (dataColor) return dataColor;
+          if (dataColor) return sanitizeHighlightColor(dataColor);
           const styleAttr = element.getAttribute('style') || '';
           const match = styleAttr.match(/background(?:-color)?\s*:\s*([^;"]+)/i);
-          return match ? match[1].trim() : element.style.backgroundColor || null;
+          return sanitizeHighlightColor(match ? match[1] : element.style.backgroundColor);
         },
         renderHTML: (attributes) => {
-          if (!attributes.color) {
+          const color = sanitizeHighlightColor(attributes.color);
+          if (!color) {
             return {
               class: 'bg-amber-400/20 text-amber-200 px-1 py-0.5 rounded',
             };
           }
           return {
-            'data-color': attributes.color,
+            'data-color': color,
             class: 'px-1 py-0.5 rounded',
-            style: `background: ${attributes.color}; color: #18181b; font-weight: 500`,
+            style: `background: ${color}; color: #18181b; font-weight: 500`,
           };
         },
       },
@@ -101,10 +111,12 @@ export const VaultHighlight = Highlight.extend({
     return {
       markdown: {
         serialize: {
-          open: (_state: unknown, mark: { attrs: { color?: string | null } }) =>
-            mark.attrs.color ? `<mark style="background: ${mark.attrs.color};">` : '==',
+          open: (_state: unknown, mark: { attrs: { color?: string | null } }) => {
+            const color = sanitizeHighlightColor(mark.attrs.color);
+            return color ? `<mark style="background: ${color};">` : '==';
+          },
           close: (_state: unknown, mark: { attrs: { color?: string | null } }) =>
-            mark.attrs.color ? '</mark>' : '==',
+            sanitizeHighlightColor(mark.attrs.color) ? '</mark>' : '==',
           mixable: true,
           expelEnclosingWhitespace: true,
         },

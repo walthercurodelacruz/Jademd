@@ -2,7 +2,7 @@
 
 Guía para preparar un equipo Windows, compilar JadeMD, ejecutar sus comprobaciones y generar el instalador `.exe`.
 
-> **Estado de validación en Windows (22 de noviembre de 2026):** se compilaron el backend (release) y el frontend, se generó el instalador NSIS con electron-builder y el backend empaquetado respondió correctamente (`/api/session` → 200 y entrega de `index.html`). **Todavía no se han validado en Windows** la suite de pruebas Rust/Vitest, la prueba de humo de Electron, ni la instalación, el arranque y la desinstalación del `.exe`. Las cifras de pruebas del README provienen de ejecuciones en Linux.
+> **Estado de validación en Windows (21 de diciembre de 2026 — rama `Team_Windows` · `V1.1`):** validados en Windows la suite completa de pruebas Rust (`51/51`, con *junctions* NTFS sin privilegios en `integrity` y `workspace_operations`), la suite Frontend Vitest/JSDOM (`154/154`), `tsc --noEmit`, el build de producción (`vite build`), la prueba de humo Electron (`scripts/test-desktop.py` escenarios `vaults` y `crash`) y la generación del instalador `.exe` (`1.1.0`) con comprobación del backend empaquetado. **Todavía pendiente de validación manual en máquina limpia:** la instalación, actualización y desinstalación interactiva del `.exe`. Las pruebas de symlinks de archivo en Windows requieren *Modo de desarrollador* o privilegios de administrador; en cuentas estándar se omiten de forma explícita manteniendo las pruebas con *junctions* NTFS.
 
 ---
 
@@ -42,7 +42,7 @@ Se recomienda **rustup**, el instalador oficial, en vez de paquetes de terceros:
 2. Ejecútalo y acepta la opción por defecto. Debe quedar:
    - Host: `x86_64-pc-windows-msvc` (**no** `gnu`; el proyecto se compila y empaqueta con MSVC).
    - Toolchain: `stable`.
-   - Perfil: `default` (incluye `rustfmt` y `clippy`, que usa la CI).
+   - Perfil: `default` (incluye `rustfmt` y `clippy` para verificación local).
 3. Cierra y vuelve a abrir la terminal para que `%USERPROFILE%\.cargo\bin` entre en el `PATH`.
 4. Comprueba:
 
@@ -164,7 +164,7 @@ npm.cmd run dev        # http://localhost:5173 (redirige /api a 127.0.0.1:3030)
 
 ## 5. Probar
 
-### 5.1 Comprobaciones equivalentes a la CI
+### 5.1 Comprobaciones locales completas
 
 ```powershell
 # Rust: formato, análisis estático y pruebas
@@ -178,8 +178,8 @@ npm.cmd --prefix frontend run typecheck
 npm.cmd --prefix frontend run build
 ```
 
-> [!WARNING]
-> La CI (`.github/workflows/ci.yml`) solo se ejecuta en `ubuntu-latest`. Algunas pruebas del núcleo crean enlaces simbólicos para verificar el confinamiento; en Windows crear symlinks requiere el **Modo de desarrollador** activado o una terminal con privilegios de administrador. Si alguna prueba falla en Windows, conviene registrarla como incidencia de portabilidad antes de modificarla.
+> [!NOTE]
+> Todas las pruebas se ejecutan localmente (el repositorio no utiliza GitHub Actions). En Windows sin *Modo de desarrollador*, las pruebas del núcleo validan *junctions* NTFS (`mklink /J`) sin requerir privilegios elevados, mientras que los enlaces simbólicos de archivo (`symlink_file`) se prueban cuando el entorno concede el privilegio correspondiente.
 
 ### 5.2 Prueba de humo de Electron
 
@@ -236,8 +236,8 @@ Resultado en `target\desktop-installers\`:
 
 | Archivo | Descripción |
 |---|---|
-| `JadeMD Setup 0.1.0.exe` | Instalador NSIS (~134 MB) |
-| `JadeMD Setup 0.1.0.exe.blockmap` | Metadatos para actualizaciones diferenciales (no necesario para distribuir) |
+| `JadeMD Setup 1.1.0.exe` | Instalador NSIS (~134 MB) |
+| `JadeMD Setup 1.1.0.exe.blockmap` | Metadatos para actualizaciones diferenciales (no necesario para distribuir) |
 | `win-unpacked\` | Aplicación sin instalar; `JadeMD.exe` puede ejecutarse directamente |
 
 Estructura relevante dentro de la aplicación:
@@ -270,7 +270,7 @@ El repositorio incluye `scripts/jademd-installer.nsi` (instalación por usuario 
 scripts/package-installers.sh windows
 ```
 
-Genera primero `win-unpacked` con electron-builder (`--win --dir`) y luego `target/desktop-installers/JadeMD-0.1.0-Windows-x64-Setup.exe` con `makensis`. Para usar un `jademd.exe` compilado en otra máquina, pásalo como segundo argumento: `scripts/package-installers.sh windows /ruta/a/jademd.exe`.
+Genera primero `win-unpacked` con electron-builder (`--win --dir`) y luego `target/desktop-installers/JadeMD-1.1.0-Windows-x64-Setup.exe` con `makensis`. Para usar un `jademd.exe` compilado en otra máquina, pásalo como segundo argumento: `scripts/package-installers.sh windows /ruta/a/jademd.exe`.
 
 ---
 

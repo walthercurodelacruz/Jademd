@@ -58,7 +58,7 @@ Estados: **V** = comportamiento delimitado verificado por pruebas; **I** = imple
 | Notas al pie y su panel | P | Referencias explícitas, numeración, definiciones, navegación y edición probadas; falta panel e inline footnotes |
 | Imágenes y adjuntos | P | Resolución relativa, homónimos, pegado y arrastre sin sobrescritura |
 | PDF | I | Visor conectado; falta validar navegador, navegación y anotaciones/enlaces |
-| Audio y vídeo | P | Reproducción y conservación de embeds probadas en navegador |
+| Audio y vídeo | P | Reproducción como adjuntos y embeds en árbol/visor probadas; faltan pruebas E2E en navegador |
 | Exportación e impresión | P | Original, HTML con recursos locales y diálogo de impresión/PDF; faltan lotes y QA de paginación |
 | Atajos configurables | P | Registro de comandos, captura y colisiones probados; faltan atajos internos del editor, secuencias y QA por plataforma |
 
@@ -103,7 +103,7 @@ Estados: **V** = comportamiento delimitado verificado por pruebas; **I** = imple
 | Sincronización entre dispositivos | N | Conflictos, eliminaciones, historial, funcionamiento sin conexión y seguridad |
 | Publicación | P | Exportación HTML estática de notas seleccionadas con enlaces internos y adjuntos opcionales. Pendientes alojamiento y permisos de publicación |
 | Enlaces URI, CLI y captura web | N | Contratos de apertura, automatización y captura documentados |
-| Escritorio y móvil | P | Paquete local para Linux de la arquitectura de compilación. Pendientes Windows, móvil y sus validaciones |
+| Escritorio y móvil | P | Paquetes Linux (`.deb`, `.rpm`, `.AppImage`) y cliente/instalador Windows x64 (`V1.1`) validados en pruebas locales y humo Electron. Pendientes validación interactiva de instalación limpia en Windows y soporte móvil |
 
 ## Hitos y dependencias
 
@@ -112,6 +112,6 @@ Estados: **V** = comportamiento delimitado verificado por pruebas; **I** = imple
 3. **Trabajo cotidiano:** primer lote implementado: movimientos locales, papelera, historial por panel, divisiones, pestañas y paleta. Ver [alcance, pruebas y límites](TRABAJO_COTIDIANO.md). Continúan pendientes los escenarios avanzados y la validación visual en navegador.
 4. **Índice y conocimiento:** lote implementado con detección periódica, conflictos, recuperación supervisada, filtros de búsqueda y conexiones. Ver [alcance y límites](INTEGRIDAD_CONOCIMIENTO.md). Continúan pendientes el watcher incremental y las variantes avanzadas.
 5. **Productividad y extensiones:** primer lote de productividad implementado y probado; ver [alcance y límites](PRODUCTIVIDAD.md). Se añadió también el [lote de edición avanzada y exportación](EDICION_AVANZADA.md). Las herramientas restantes y la API de extensiones siguen pendientes.
-6. **Servicios y distribución:** nube completa, sincronización/publicación equivalentes, pruebas de escala y empaquetado. Plataformas objetivo acordadas: Linux, Windows y móvil; solo Linux está validado actualmente.
+6. **Servicios y distribución:** nube completa, sincronización/publicación equivalentes, pruebas de escala y empaquetado. Plataformas objetivo acordadas: Linux, Windows y móvil; Linux y Windows (suite + humo Electron + `.exe`) cuentan con validación local en `V1.1`, quedando pendiente móvil y pruebas interactivas en máquina limpia.
 
 Cada cambio debe actualizar esta matriz y añadir pruebas de comportamiento cuando afecte integridad o compatibilidad. Ningún hito se declara completo únicamente porque compile o por tener un botón en la interfaz.

@@ -99,10 +99,35 @@ async fn collisions_invalid_paths_and_symlinks_never_overwrite_files() {
         assert!(vault.move_entry("A.md", target).await.is_err(), "{target}");
     }
     #[cfg(unix)]
-    std::os::unix::fs::symlink(dir.path().join("A.md"), dir.path().join("Link.md")).unwrap();
+    {
+        std::os::unix::fs::symlink(dir.path().join("A.md"), dir.path().join("Link.md")).unwrap();
+        assert!(vault.move_entry("Link.md", "Elsewhere.md").await.is_err());
+    }
     #[cfg(windows)]
-    let _ = std::os::windows::fs::symlink_file(dir.path().join("A.md"), dir.path().join("Link.md"));
-    assert!(vault.move_entry("Link.md", "Elsewhere.md").await.is_err());
+    {
+        const ERROR_PRIVILEGE_NOT_HELD: i32 = 1314;
+        match std::os::windows::fs::symlink_file(
+            dir.path().join("A.md"),
+            dir.path().join("Link.md"),
+        ) {
+            Ok(()) => assert!(vault.move_entry("Link.md", "Elsewhere.md").await.is_err()),
+            Err(err) if err.raw_os_error() == Some(ERROR_PRIVILEGE_NOT_HELD) => {}
+            Err(err) => panic!("unexpected symlink_file error: {err}"),
+        }
+        let junction_target = dir.path().join("RealDir");
+        std::fs::create_dir_all(&junction_target).unwrap();
+        let status = std::process::Command::new("cmd")
+            .args(["/C", "mklink", "/J"])
+            .arg(dir.path().join("JunctionDir"))
+            .arg(&junction_target)
+            .output()
+            .unwrap();
+        assert!(status.status.success(), "mklink /J failed");
+        assert!(vault
+            .move_entry("JunctionDir", "MovedJunction")
+            .await
+            .is_err());
+    }
     assert_eq!(vault.read_note("A.md").await.unwrap(), "original");
     assert_eq!(vault.read_note("B.md").await.unwrap(), "existing");
 }

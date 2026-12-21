@@ -15,6 +15,14 @@ export default defineConfig({
         entryFileNames: 'assets/[name].js',
         chunkFileNames: 'assets/[name].js',
         assetFileNames: 'assets/[name].[ext]',
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return;
+          if (id.includes('@excalidraw')) return 'excalidraw';
+          if (id.includes('mermaid') || id.includes('cytoscape') || id.includes('dagre') || id.includes('elkjs')) return 'mermaid';
+          if (id.includes('katex')) return 'katex';
+          if (id.includes('@codemirror') || id.includes('@lezer')) return 'codemirror';
+          if (id.includes('@tiptap') || id.includes('prosemirror')) return 'tiptap';
+        },
       },
     },
   },

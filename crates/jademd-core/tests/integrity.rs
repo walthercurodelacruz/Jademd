@@ -34,34 +34,64 @@ async fn exclusive_creation_does_not_overwrite_even_with_concurrent_requests() {
     assert_eq!(vault.read_bytes("image.png").await.unwrap(), vec![1, 2]);
 }
 
+#[cfg(windows)]
+fn create_dir_junction(target: &std::path::Path, link: &std::path::Path) -> std::io::Result<()> {
+    let status = std::process::Command::new("cmd")
+        .args(["/C", "mklink", "/J"])
+        .arg(link)
+        .arg(target)
+        .output()?;
+    if status.status.success() {
+        Ok(())
+    } else {
+        Err(std::io::Error::other(
+            String::from_utf8_lossy(&status.stderr).to_string(),
+        ))
+    }
+}
+
 #[tokio::test]
 async fn rejects_symlinks_and_traversal_without_modifying_external_files() {
     let dir = tempdir().unwrap();
     let outside = tempdir().unwrap();
     std::fs::write(outside.path().join("Secret.md"), "outside").unwrap();
+    let mut blocked_paths = vec!["Directory/Secret.md", "../Secret.md", "/tmp/outside.md"];
     #[cfg(unix)]
     {
         use std::os::unix::fs::symlink;
         symlink(outside.path().join("Secret.md"), dir.path().join("Link.md")).unwrap();
         symlink(outside.path(), dir.path().join("Directory")).unwrap();
         symlink(dir.path(), dir.path().join("Cycle")).unwrap();
+        blocked_paths.insert(0, "Link.md");
     }
     #[cfg(windows)]
     {
-        let _ = std::os::windows::fs::symlink_file(
+        const ERROR_PRIVILEGE_NOT_HELD: i32 = 1314;
+        match std::os::windows::fs::symlink_file(
             outside.path().join("Secret.md"),
             dir.path().join("Link.md"),
-        );
-        let _ = std::os::windows::fs::symlink_dir(outside.path(), dir.path().join("Directory"));
-        let _ = std::os::windows::fs::symlink_dir(dir.path(), dir.path().join("Cycle"));
+        ) {
+            Ok(()) => blocked_paths.insert(0, "Link.md"),
+            Err(err) if err.raw_os_error() == Some(ERROR_PRIVILEGE_NOT_HELD) => {}
+            Err(err) => panic!("unexpected symlink_file error: {err}"),
+        }
+        match std::os::windows::fs::symlink_dir(outside.path(), dir.path().join("Directory")) {
+            Ok(()) => {}
+            Err(err) if err.raw_os_error() == Some(ERROR_PRIVILEGE_NOT_HELD) => {
+                create_dir_junction(outside.path(), &dir.path().join("Directory")).unwrap();
+            }
+            Err(err) => panic!("unexpected symlink_dir error: {err}"),
+        }
+        match std::os::windows::fs::symlink_dir(dir.path(), dir.path().join("Cycle")) {
+            Ok(()) => {}
+            Err(err) if err.raw_os_error() == Some(ERROR_PRIVILEGE_NOT_HELD) => {
+                create_dir_junction(dir.path(), &dir.path().join("Cycle")).unwrap();
+            }
+            Err(err) => panic!("unexpected symlink_dir cycle error: {err}"),
+        }
     }
     let vault = Vault::new_local("Test", dir.path().to_str().unwrap()).unwrap();
-    for path in [
-        "Link.md",
-        "Directory/Secret.md",
-        "../Secret.md",
-        "/tmp/outside.md",
-    ] {
+    for path in blocked_paths {
         assert!(vault.read_note(path).await.is_err(), "read {path}");
         assert!(
             vault.write_note(path, "unsafe").await.is_err(),
@@ -72,7 +102,13 @@ async fn rejects_symlinks_and_traversal_without_modifying_external_files() {
             "create {path}"
         );
     }
+    #[cfg(unix)]
     assert!(vault.delete_entry("Link.md").await.is_err());
+    #[cfg(windows)]
+    if dir.path().join("Link.md").exists() {
+        assert!(vault.delete_entry("Link.md").await.is_err());
+    }
+    assert!(vault.delete_entry("Directory").await.is_err());
     vault.index_all_local().await.unwrap();
     assert!(vault.search("outside").await.is_empty());
     let tree = serde_json::to_string(&vault.get_tree().await.unwrap()).unwrap();

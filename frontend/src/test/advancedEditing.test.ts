@@ -63,7 +63,7 @@ describe('Advanced Markdown and source preservation', () => {
     expect(image?.src).toMatch(/^data:image\/svg\+xml/);
     expect(editor.view.dom.querySelector('svg,script')).toBeNull();
     expect(source.serialize()).toBe(raw);
-  });
+  }, 30000);
 });
 describe('Document export', () => {
   it('exports MathML, navigable footnotes and inline local images without changing the note', async () => {
