@@ -20,10 +20,10 @@ Las pruebas usan un perfil temporal sin bóvedas. En la segunda se termina el pr
 
 ## Distribución
 
-`desktop/package.json` configura electron-builder para deb, AppImage y NSIS. Los nuevos paquetes salen en `target/desktop-installers`, separados de los instaladores anteriores que abrían el navegador. La validación de Linux no sustituye pruebas de instalación y cierre en Windows. Los requisitos y pasos para compilar, probar y generar el instalador en Windows están en [WINDOWS.md](WINDOWS.md).
+`desktop/package.json` configura electron-builder para deb, AppImage y NSIS (además de `scripts/package-desktop-rpm.sh` para `.rpm` en Fedora/Linux). Los nuevos paquetes salen en `target/desktop-installers`, separados de los instaladores anteriores que abrían el navegador. La validación en Linux y en desarrollo Windows no sustituye pruebas de instalación y desinstalación en una máquina Windows limpia. Los requisitos y pasos para compilar, probar y generar el instalador en Windows están en [WINDOWS.md](WINDOWS.md).
 
 La auditoría inicial de dependencias de desarrollo detectó avisos moderados en la cadena del empaquetador (`minimatch`); no son dependencias de ejecución de la aplicación. Debe actualizarse el empaquetador cuando incorpore la corrección compatible, sin aplicar un downgrade automático de la herramienta.
 
-## Resultado de la validación local
+## Resultado de la validación local (V1.1)
 
-Pasaron 47 pruebas Rust, 138 de frontend, TypeScript, compilación de producción y Clippy sin advertencias. La prueba con Electron en Linux verificó el selector inicial, la reapertura de una bóveda temporal, la elección entre dos y el recuerdo de la última. Tanto el cierre normal como SIGKILL al proceso principal dejaron libre el puerto de prueba 31337. Puede repetirse con `python3 scripts/test-desktop.py` después de compilar. Windows y los nuevos instaladores aún requieren validación de distribución.
+Pasaron 51 pruebas Rust, 154 de frontend, TypeScript, compilación de producción y Clippy sin advertencias (`-D warnings`). La prueba con Electron verificó en Linux y Windows el selector inicial, la reapertura de una bóveda temporal, la elección entre dos y el recuerdo de la última. Tanto el cierre normal como el cierre abrupto dejaron libre el puerto de prueba 31337. Puede repetirse en local con `python scripts/test-desktop.py` (o `python3 scripts/test-desktop.py` en Linux) después de compilar. Los instaladores finales requieren validación interactiva de instalación y desinstalación en máquina limpia.

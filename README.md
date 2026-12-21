@@ -5,11 +5,12 @@
 **Gestor de conocimiento personal basado en archivos Markdown, lienzos visuales y bases de datos locales.**
 Diseñado en **Rust + React 19 + Electron** con enfoque en integridad de datos, preservación estricta de documentos y almacenamiento flexible.
 
+[![Version](https://img.shields.io/badge/Versión-1.1.0-10b981)](REPORTE_ESTADO.md)
 [![Rust](https://img.shields.io/badge/Rust-2021_Edition-000000?logo=rust&logoColor=white)](Cargo.toml)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](frontend/package.json)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)](frontend/tsconfig.json)
 [![Electron](https://img.shields.io/badge/Electron-45-47848F?logo=electron&logoColor=white)](desktop/package.json)
-[![Tests](https://img.shields.io/badge/Tests-205_passing-2ea44f)](.github/workflows/ci.yml)
+[![Tests](https://img.shields.io/badge/Tests-205_passing-2ea44f)](REPORTE_ESTADO.md)
 [![License: GPL v3](https://img.shields.io/badge/Licencia-GPLv3-blue.svg)](LICENSE)
 
 [Características](#-características-principales) · [Capturas](#-vista-general) · [Arquitectura](#-arquitectura) · [Inicio rápido](#-inicio-rápido) · [Seguridad e integridad](#-integridad-y-seguridad-de-datos) · [Documentación](#-documentación-técnica) · [Autoría](#-autoría-y-licencia)
@@ -18,7 +19,7 @@ Diseñado en **Rust + React 19 + Electron** con enfoque en integridad de datos, 
 
 ---
 
-> **Estado del proyecto: Alfa en estabilización.**
+> **Versión actual: `1.1.0` (V1.1)**
 > El objetivo de JadeMD es alcanzar paridad funcional en los flujos esenciales de gestión de conocimiento personal manteniendo los documentos 100 % portables. Consulta la [matriz de paridad](docs/PARIDAD_OBSIDIAN.md) y el [reporte de estado](REPORTE_ESTADO.md) para conocer en detalle qué capacidades están verificadas, cuáles son parciales y cuáles siguen pendientes. No se anuncia compatibilidad completa con Obsidian ni con su ecosistema de plugins.
 
 ---
@@ -189,9 +190,9 @@ JadeMD prioriza que **ninguna operación de lectura, fallo de red o conflicto ex
 
 ---
 
-## ✅ Verificación y pruebas automatizadas
+## ✅ Verificación y pruebas automatizadas (en local)
 
-El proyecto cuenta con **205 pruebas automatizadas** (51 en Rust + 154 en Vitest/JSDOM), prueba de humo Electron (`scripts/test-desktop.py`) y un pipeline multiplataforma (`ubuntu-latest` y `windows-latest`) en `.github/workflows/ci.yml`:
+El proyecto cuenta con **205 pruebas automatizadas** (51 en Rust + 154 en Vitest/JSDOM) y prueba de humo Electron (`scripts/test-desktop.py`). Todas las comprobaciones se ejecutan directamente en local (el proyecto no utiliza GitHub Actions):
 
 ```bash
 # 1. Formato, linter estricto y pruebas del backend/núcleo en Rust

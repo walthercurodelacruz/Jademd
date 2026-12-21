@@ -1,7 +1,7 @@
 # Reporte de Estado del Proyecto — JadeMD
 
-**Fecha de corte:** 20 de diciembre de 2026
-**Versión actual:** `0.2.0` (Alfa en estabilización avanzada · ramas `Team_Linux` y `Team_Windows`)
+**Fecha de corte:** 21 de diciembre de 2026
+**Versión actual:** `1.1.0` (`V1.1` · ramas `Team_Linux` y `Team_Windows`)
 **Licencia:** GPL-3.0 (`LICENSE`)
 **Referencias complementarias:** [Matriz de paridad con Obsidian](docs/PARIDAD_OBSIDIAN.md) · [Lote 1: Estabilización](docs/CAMBIOS_ESTABILIZACION.md) · [Etapa 2: Compatibilidad](docs/COMPATIBILIDAD_DOCUMENTOS.md) · [Etapa 3: Trabajo cotidiano](docs/TRABAJO_COTIDIANO.md) · [Integridad y conocimiento](docs/INTEGRIDAD_CONOCIMIENTO.md) · [Productividad](docs/PRODUCTIVIDAD.md) · [Edición avanzada](docs/EDICION_AVANZADA.md) · [Escritorio Electron](docs/DESKTOP.md) · [Guía de Windows](docs/WINDOWS.md)
 
@@ -31,7 +31,7 @@ El proyecto se mantiene honestamente clasificado como **alfa en estabilización*
 | **Escritorio (`desktop`)** | `desktop/*.cjs` | 3 | 156 | Electron 45, ciclo de vida por tubería `stdin`, aislamiento de contexto y sandbox |
 | **Total código y pruebas** | Workspace completo | **102** | **17.363** | + 9 documentos técnicos en `docs/` y scripts de empaquetado en `scripts/` |
 
-### 2.2 Resultados de la suite de verificación (20 de diciembre de 2026 — Windows `Team_Windows`)
+### 2.2 Resultados de la suite de verificación local (21 de diciembre de 2026 — Windows `Team_Windows` · `V1.1`)
 
 | Comprobación | Comando ejecutado | Estado | Detalle |
 |---|---|---|---|
@@ -42,7 +42,7 @@ El proyecto se mantiene honestamente clasificado como **alfa en estabilización*
 | **Tipado TypeScript** | `npm.cmd --prefix frontend run typecheck` | ✅ **Aprobado** | `tsc --noEmit` sin errores de tipos |
 | **Build Frontend** | `npm.cmd --prefix frontend run build` | ✅ **Aprobado** | `vite build` con separación de chunks (`codemirror`, `tiptap`, `katex`, `mermaid`, `excalidraw`) |
 | **Humo Desktop (Windows)** | `python scripts/test-desktop.py` | ✅ **Aprobado** | Escenarios `vaults` y `crash` en Electron 45 + `jademd.exe` con liberación de puerto |
-| **CI/CD** | `.github/workflows/ci.yml` | ✅ **Configurado** | Matriz `ubuntu-latest` y `windows-latest` para `rust` (fmt, clippy, test) y `frontend` (ci, test, typecheck, build) |
+| **Ejecución de pruebas** | Suite local (`cargo` / `npm` / `python`) | ✅ **Solo en local** | Se retiró GitHub Actions (`.github/workflows/ci.yml`); toda verificación se ejecuta localmente |
 
 ---
 
@@ -129,7 +129,7 @@ flowchart LR
 ## 5. Organización de ramas, límites técnicos y hoja de ruta
 
 ### 5.1 Flujo de ramas y trazabilidad
-- **`master`:** rama de integración y releases (`0.1.0`, `0.2.0`).
+- **`master`:** rama de integración y releases (`0.1.0`, `0.2.0`, `1.1.0`).
 - **`Team_Linux`:** mejoras transversales y capa de empaquetado Linux (`.deb`, `.rpm`, `.AppImage`).
 - **`Team_Windows`:** compatibilidad multiplataforma en Windows (pruebas de *reparse points* / junctions NTFS, CI `windows-latest`, humo Electron Windows, estabilidad de pruebas/seguridad y documentación de plataforma).
 
