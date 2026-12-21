@@ -9,7 +9,7 @@ Diseñado en **Rust + React 19 + Electron** con enfoque en integridad de datos, 
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](frontend/package.json)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)](frontend/tsconfig.json)
 [![Electron](https://img.shields.io/badge/Electron-45-47848F?logo=electron&logoColor=white)](desktop/package.json)
-[![Tests](https://img.shields.io/badge/Tests-190_passing-2ea44f)](.github/workflows/ci.yml)
+[![Tests](https://img.shields.io/badge/Tests-205_passing-2ea44f)](.github/workflows/ci.yml)
 [![License: GPL v3](https://img.shields.io/badge/Licencia-GPLv3-blue.svg)](LICENSE)
 
 [Características](#-características-principales) · [Capturas](#-vista-general) · [Arquitectura](#-arquitectura) · [Inicio rápido](#-inicio-rápido) · [Seguridad e integridad](#-integridad-y-seguridad-de-datos) · [Documentación](#-documentación-técnica) · [Autoría](#-autoría-y-licencia)
@@ -114,7 +114,7 @@ Jademd/
 
 - **Sistema operativo:**
   - **Linux** con kernel `5.6+` (utiliza `openat2` para el confinamiento estricto de operaciones locales sin seguimiento de symlinks).
-  - **Windows 10/11 x64** (compilación e instalador de escritorio verificados; pruebas automatizadas validadas principalmente en Linux). Requiere además **Visual Studio Build Tools** con la carga *Desarrollo para el escritorio con C++*. Consulta la **[guía de Windows](docs/WINDOWS.md)**.
+  - **Windows 10/11 x64** (compilación, suite de pruebas Rust/Vitest, prueba de humo Electron e instalador de escritorio verificados; ver **[guía de Windows](docs/WINDOWS.md)** para las condiciones de pruebas de symlinks sin privilegios y estado del `.exe`). Requiere además **Visual Studio Build Tools** con la carga *Desarrollo para el escritorio con C++*.
 - **Rust:** Toolchain `stable` instalado con [rustup](https://rustup.rs) (validado con Rust `1.99.1` en Linux y `1.100.0` en Windows, host `x86_64-pc-windows-msvc`).
 - **Node.js:** `^22.12.0`, `^24.0.0` o `>=26.0.0` (el archivo `frontend/.nvmrc` selecciona Node `22`) y `npm`.
 
@@ -148,10 +148,10 @@ npm ci
 npm run dev
 ```
 
-### 3. Generar instaladores de escritorio (`.deb`, `.AppImage`, `.exe`)
+### 3. Generar instaladores de escritorio (`.deb`, `.rpm`, `.AppImage`, `.exe`)
 
 ```bash
-# Generar paquetes para Linux (.deb y .AppImage)
+# Generar paquetes para Linux (.deb, .rpm y .AppImage)
 scripts/package-installers.sh linux
 
 # Generar instalador NSIS (.exe) para Windows (desde Git Bash, requiere makensis)
@@ -191,7 +191,7 @@ JadeMD prioriza que **ninguna operación de lectura, fallo de red o conflicto ex
 
 ## ✅ Verificación y pruebas automatizadas
 
-El proyecto cuenta con **190 pruebas automatizadas** (47 en Rust + 143 en Vitest/JSDOM) y un pipeline en `.github/workflows/ci.yml`:
+El proyecto cuenta con **205 pruebas automatizadas** (51 en Rust + 154 en Vitest/JSDOM), prueba de humo Electron (`scripts/test-desktop.py`) y un pipeline multiplataforma (`ubuntu-latest` y `windows-latest`) en `.github/workflows/ci.yml`:
 
 ```bash
 # 1. Formato, linter estricto y pruebas del backend/núcleo en Rust

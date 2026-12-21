@@ -2,7 +2,7 @@
 
 Guía para preparar un equipo Windows, compilar JadeMD, ejecutar sus comprobaciones y generar el instalador `.exe`.
 
-> **Estado de validación en Windows (22 de noviembre de 2026):** se compilaron el backend (release) y el frontend, se generó el instalador NSIS con electron-builder y el backend empaquetado respondió correctamente (`/api/session` → 200 y entrega de `index.html`). **Todavía no se han validado en Windows** la suite de pruebas Rust/Vitest, la prueba de humo de Electron, ni la instalación, el arranque y la desinstalación del `.exe`. Las cifras de pruebas del README provienen de ejecuciones en Linux.
+> **Estado de validación en Windows (20 de diciembre de 2026 — rama `Team_Windows`):** validados en Windows la suite completa de pruebas Rust (`51/51`, con *junctions* NTFS sin privilegios en `integrity` y `workspace_operations`), la suite Frontend Vitest/JSDOM (`154/154`), `tsc --noEmit`, el build de producción (`vite build`) y la prueba de humo Electron (`scripts/test-desktop.py` escenarios `vaults` y `crash`). **Todavía pendiente de validación manual en máquina limpia:** la instalación, actualización y desinstalación del instalador `.exe` (`0.2.0`). Las pruebas de symlinks de archivo en Windows requieren *Modo de desarrollador* o privilegios de administrador; en cuentas estándar se omiten de forma explícita manteniendo las pruebas con *junctions* NTFS.
 
 ---
 
@@ -178,8 +178,8 @@ npm.cmd --prefix frontend run typecheck
 npm.cmd --prefix frontend run build
 ```
 
-> [!WARNING]
-> La CI (`.github/workflows/ci.yml`) solo se ejecuta en `ubuntu-latest`. Algunas pruebas del núcleo crean enlaces simbólicos para verificar el confinamiento; en Windows crear symlinks requiere el **Modo de desarrollador** activado o una terminal con privilegios de administrador. Si alguna prueba falla en Windows, conviene registrarla como incidencia de portabilidad antes de modificarla.
+> [!NOTE]
+> La CI (`.github/workflows/ci.yml`) ejecuta pruebas en matriz `ubuntu-latest` y `windows-latest`. En Windows sin *Modo de desarrollador*, las pruebas del núcleo validan *junctions* NTFS (`mklink /J`) sin requerir privilegios elevados, mientras que los enlaces simbólicos de archivo (`symlink_file`) se prueban cuando el entorno concede el privilegio correspondiente.
 
 ### 5.2 Prueba de humo de Electron
 
@@ -236,8 +236,8 @@ Resultado en `target\desktop-installers\`:
 
 | Archivo | Descripción |
 |---|---|
-| `JadeMD Setup 0.1.0.exe` | Instalador NSIS (~134 MB) |
-| `JadeMD Setup 0.1.0.exe.blockmap` | Metadatos para actualizaciones diferenciales (no necesario para distribuir) |
+| `JadeMD Setup 0.2.0.exe` | Instalador NSIS (~134 MB) |
+| `JadeMD Setup 0.2.0.exe.blockmap` | Metadatos para actualizaciones diferenciales (no necesario para distribuir) |
 | `win-unpacked\` | Aplicación sin instalar; `JadeMD.exe` puede ejecutarse directamente |
 
 Estructura relevante dentro de la aplicación:
@@ -270,7 +270,7 @@ El repositorio incluye `scripts/jademd-installer.nsi` (instalación por usuario 
 scripts/package-installers.sh windows
 ```
 
-Genera primero `win-unpacked` con electron-builder (`--win --dir`) y luego `target/desktop-installers/JadeMD-0.1.0-Windows-x64-Setup.exe` con `makensis`. Para usar un `jademd.exe` compilado en otra máquina, pásalo como segundo argumento: `scripts/package-installers.sh windows /ruta/a/jademd.exe`.
+Genera primero `win-unpacked` con electron-builder (`--win --dir`) y luego `target/desktop-installers/JadeMD-0.2.0-Windows-x64-Setup.exe` con `makensis`. Para usar un `jademd.exe` compilado en otra máquina, pásalo como segundo argumento: `scripts/package-installers.sh windows /ruta/a/jademd.exe`.
 
 ---
 
