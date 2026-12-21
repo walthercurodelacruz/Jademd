@@ -93,15 +93,22 @@ it('opens the print document before registering its load handler and waits for t
   const print = vi.fn();
   const preview = { document: { open: () => events.push('open'), write: (html: string) => { expect(html).toContain('<!doctype html>'); events.push('write'); }, close: () => { events.push('close'); loaded(); } }, addEventListener: (_event: string, handler: () => void) => { events.push('listener'); loaded = handler; }, print, focus: vi.fn(), close: vi.fn() };
   vi.spyOn(window, 'open').mockReturnValue(preview as unknown as Window);
-  await act(async () => root.render(<ExportPanel />)); await click('Imprimir / PDF');
+  await act(async () => {
+    root.render(<ExportPanel />);
+  });
+  await click('Imprimir / PDF');
+  await act(async () => {
+    await Promise.resolve();
+  });
   expect(events).toEqual(['open', 'listener', 'write', 'close']); expect(print).toHaveBeenCalledOnce();
-  useExportPanel.getState().close();
+  await act(async () => { useExportPanel.getState().close(); });
 });
 it('downloads a binary original through the asset endpoint instead of an empty text snapshot', async () => {
   await open('Picture.png', ''); useExportPanel.getState().show();
   const download = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { expect(this.getAttribute('href')).toBe('/api/asset?path=Picture.png'); expect(this.download).toBe('Picture.png'); });
   await act(async () => root.render(<ExportPanel />)); await click('Descargar original');
-  expect(download).toHaveBeenCalledOnce(); useExportPanel.getState().close();
+  expect(download).toHaveBeenCalledOnce();
+  await act(async () => { useExportPanel.getState().close(); });
 });
 it('renders YouTube thumbnail previews on Canvas link cards and switches to embedded player on play (JMD-BUG-004)', async () => {
   const data = {
