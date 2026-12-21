@@ -31,17 +31,18 @@ El proyecto se mantiene honestamente clasificado como **alfa en estabilización*
 | **Escritorio (`desktop`)** | `desktop/*.cjs` | 3 | 156 | Electron 45, ciclo de vida por tubería `stdin`, aislamiento de contexto y sandbox |
 | **Total código y pruebas** | Workspace completo | **102** | **17.363** | + 9 documentos técnicos en `docs/` y scripts de empaquetado en `scripts/` |
 
-### 2.2 Resultados de la suite de verificación local (21 de diciembre de 2026 — Windows `Team_Windows` · `V1.1`)
+### 2.2 Resultados de la suite de verificación local (21 de diciembre de 2026 — `Team_Windows` y `Team_Linux` · `V1.1`)
 
 | Comprobación | Comando ejecutado | Estado | Detalle |
 |---|---|---|---|
-| **Formato Rust** | `cargo fmt --all -- --check` | ✅ **Aprobado** | 0 diferencias de formato en todo el workspace |
-| **Análisis estático Rust** | `cargo clippy --workspace --all-targets --locked -- -D warnings` | ✅ **Aprobado** | 0 advertencias ni errores en `jademd-core`, `jademd-server` y tests |
-| **Pruebas Rust** | `cargo test --workspace --locked` | ✅ **51 / 51 aprobadas** | 17 unitarias (`core`) + 23 integración (`core/tests`, incl. junctions NTFS en Windows) + 11 handlers HTTP (`server`) |
-| **Pruebas Frontend** | `npm.cmd --prefix frontend run test` | ✅ **154 / 154 aprobadas** | 19 suites de Vitest ejecutadas en paralelo (~13,2 s) |
-| **Tipado TypeScript** | `npm.cmd --prefix frontend run typecheck` | ✅ **Aprobado** | `tsc --noEmit` sin errores de tipos |
-| **Build Frontend** | `npm.cmd --prefix frontend run build` | ✅ **Aprobado** | `vite build` con separación de chunks (`codemirror`, `tiptap`, `katex`, `mermaid`, `excalidraw`) |
-| **Humo Desktop (Windows)** | `python scripts/test-desktop.py` | ✅ **Aprobado** | Escenarios `vaults` y `crash` en Electron 45 + `jademd.exe` con liberación de puerto |
+| **Formato Rust** | `cargo fmt --all -- --check` | ✅ **Aprobado** | 0 diferencias de formato en todo el workspace (Linux y Windows) |
+| **Análisis estático Rust** | `cargo clippy --workspace --all-targets --locked -- -D warnings` | ✅ **Aprobado** | 0 advertencias ni errores en `jademd-core`, `jademd-server` y tests (Linux y Windows) |
+| **Pruebas Rust** | `cargo test --workspace --locked` | ✅ **51 / 51 aprobadas** | 17 unitarias (`core`) + 23 integración (`core/tests`: `openat2`/symlinks en Linux y junctions NTFS en Windows) + 11 handlers HTTP (`server`) |
+| **Pruebas Frontend** | `npm --prefix frontend run test` | ✅ **154 / 154 aprobadas** | 19 suites de Vitest ejecutadas en paralelo (Linux y Windows) |
+| **Tipado TypeScript** | `npm --prefix frontend run typecheck` | ✅ **Aprobado** | `tsc --noEmit` sin errores de tipos (Linux y Windows) |
+| **Build Frontend** | `npm --prefix frontend run build` | ✅ **Aprobado** | `vite build` con separación de chunks (`codemirror`, `tiptap`, `katex`, `mermaid`, `excalidraw`) |
+| **Empaquetado Linux (`.deb`, `.rpm`, `.AppImage`)** | `npm --prefix desktop run dist -- --linux AppImage` + `scripts/package-desktop-deb.sh` + `scripts/package-desktop-rpm.sh` | ✅ **Aprobado** | Generados `JadeMD_1.1.0_amd64.deb`, `JadeMD-1.1.0-1.x86_64.rpm` y `JadeMD-1.1.0.AppImage` en Ubuntu 26.04; validado arranque/cierre `--desktop`, `/api/session` y chunks desde el backend empaquetado |
+| **Humo Desktop (Windows)** | `python scripts/test-desktop.py` | ✅ **Aprobado** | Escenarios `vaults` y `crash` en Electron 45 + `jademd.exe` con liberación de puerto (en Linux sin `xvfb-run`, pendiente validar la ventana gráfica de Electron en sesión interactiva) |
 | **Ejecución de pruebas** | Suite local (`cargo` / `npm` / `python`) | ✅ **Solo en local** | Se retiró GitHub Actions (`.github/workflows/ci.yml`); toda verificación se ejecuta localmente |
 
 ---
