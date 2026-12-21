@@ -19,7 +19,7 @@ impl Vault {
     pub fn new_local(name: &str, local_dir: &str) -> Result<Self> {
         let storage = StorageManager::new_local(local_dir)?;
         let local_dir = storage.root();
-        let id = format!("{:x}", md5_or_hash(local_dir));
+        let id = stable_vault_id(&["local", local_dir]);
         let info = VaultInfo {
             id,
             name: name.to_string(),
@@ -45,7 +45,7 @@ impl Vault {
         root: &str,
     ) -> Result<Self> {
         let storage = StorageManager::new_webdav(endpoint, user, pass, root)?;
-        let id = remote_vault_id(&[
+        let id = stable_vault_id(&[
             "webdav",
             endpoint.trim_end_matches('/'),
             user.unwrap_or_default(),
@@ -92,7 +92,7 @@ impl Vault {
             .filter(|token| !token.is_empty())
             .or(access_token)
             .unwrap_or_default();
-        let id = remote_vault_id(&["gdrive", root.trim_matches('/'), credential]);
+        let id = stable_vault_id(&["gdrive", root.trim_matches('/'), credential]);
         let info = VaultInfo {
             id,
             name: name.to_string(),
@@ -509,7 +509,7 @@ impl Vault {
     }
 }
 
-fn remote_vault_id(parts: &[&str]) -> String {
+fn stable_vault_id(parts: &[&str]) -> String {
     use sha2::{Digest, Sha256};
     let mut hash = Sha256::new();
     for part in parts {
@@ -554,6 +554,13 @@ fn supported_file(path: &Path) -> bool {
             | "bmp"
             | "ico"
             | "pdf"
+            | "mp4"
+            | "webm"
+            | "mov"
+            | "mp3"
+            | "wav"
+            | "ogg"
+            | "m4a"
     )
 }
 
@@ -625,14 +632,6 @@ fn build_local_tree(dir: &Path, root: &Path) -> FileNode {
     }
 }
 
-fn md5_or_hash(val: &str) -> u64 {
-    use std::collections::hash_map::DefaultHasher;
-    use std::hash::{Hash, Hasher};
-    let mut s = DefaultHasher::new();
-    val.hash(&mut s);
-    s.finish()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -686,15 +685,36 @@ mod tests {
     }
 
     #[test]
-    fn remote_identity_distinguishes_credentials_and_path_boundaries() {
+    fn stable_vault_identity_distinguishes_credentials_and_path_boundaries() {
         assert_ne!(
-            remote_vault_id(&["gdrive", "", "account1"]),
-            remote_vault_id(&["gdrive", "", "account2"])
+            stable_vault_id(&["gdrive", "", "account1"]),
+            stable_vault_id(&["gdrive", "", "account2"])
         );
         assert_ne!(
-            remote_vault_id(&["webdav", "ab", "c"]),
-            remote_vault_id(&["webdav", "a", "bc"])
+            stable_vault_id(&["webdav", "ab", "c"]),
+            stable_vault_id(&["webdav", "a", "bc"])
         );
+        assert_eq!(
+            stable_vault_id(&["local", "C:/Vault"]),
+            stable_vault_id(&["local", "C:/Vault"])
+        );
+    }
+
+    #[tokio::test]
+    async fn tree_includes_audio_and_video_attachments() {
+        let dir = tempdir().unwrap();
+        let vault = Vault::new_local("Media Vault", dir.path().to_str().unwrap()).unwrap();
+        vault
+            .write_asset("Audio/nota.mp3", vec![1, 2, 3])
+            .await
+            .unwrap();
+        vault
+            .write_asset("Video/clip.mp4", vec![4, 5, 6])
+            .await
+            .unwrap();
+        let tree = serde_json::to_string(&vault.get_tree().await.unwrap()).unwrap();
+        assert!(tree.contains("nota.mp3"));
+        assert!(tree.contains("clip.mp4"));
     }
 
     use tempfile::tempdir;

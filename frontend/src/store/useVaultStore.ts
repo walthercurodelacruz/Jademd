@@ -314,7 +314,7 @@ export const useVaultStore = create<VaultState>((set, get) => {
         return { documents, ...project({ ...state, documents }) };
       });
       try {
-        const isBinary = /\.(png|jpe?g|gif|svg|webp|avif|bmp|ico|pdf)$/i.test(path);
+        const isBinary = /\.(png|jpe?g|gif|svg|webp|avif|bmp|ico|pdf|mp3|wav|ogg|m4a|mp4|webm|mov)$/i.test(path);
         const content = isBinary ? '' : Object.hasOwn(get().drafts, path) ? get().drafts[path] : await api.readNote(path);
         if (!current()) return;
         const backlinks = path.endsWith('.md') ? await api.getBacklinks(path).catch(() => []) : [];
@@ -361,7 +361,7 @@ export const useVaultStore = create<VaultState>((set, get) => {
         const visiblePaths = new Set(get().panes.map((pane) => pane.activePath));
         for (const [path, snapshot] of Object.entries(get().documents)) {
           if (!fullRefresh && !visiblePaths.has(path)) continue;
-          if (snapshot.loadState !== 'ready' || /\.(png|jpe?g|gif|svg|webp|avif|bmp|ico|pdf)$/i.test(path) || writes.has(path)) continue;
+          if (snapshot.loadState !== 'ready' || /\.(png|jpe?g|gif|svg|webp|avif|bmp|ico|pdf|mp3|wav|ogg|m4a|mp4|webm|mov)$/i.test(path) || writes.has(path)) continue;
           let remote: string | null;
           try { remote = await api.readNote(path); } catch (error) { if ((error as { status?: number }).status !== 404) throw error; remote = null; }
           if (get().vault?.id !== vaultId || get().isLoading) return;
